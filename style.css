@@ -36,21 +36,21 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
 .legal-wrap .back-link{display:inline-block;margin-bottom:20px;font-size:.84rem}
 .legal-wrap .quiet{font-size:.8rem;color:#c8ad9e}
 
-/* Christmas hostesses frame only the title. The full-width ribbon,
-   intro, reminders and Advent calendar remain below. */
+/* Christmas hostesses frame the complete header, from eyebrow to reminders.
+   The calendar below retains its original full width. */
 .masthead-frame{
   display:grid;
   grid-template-columns:clamp(60px,17vw,190px) minmax(0,1fr) clamp(60px,17vw,190px);
   align-items:center;
   gap:clamp(5px,1.3vw,16px);
   max-width:980px;
-  margin:0 auto 15px;
+  margin:0 auto;
 }
-.masthead-title{min-width:0;text-align:center}
+.masthead-title{min-width:0;text-align:center;overflow-wrap:break-word}
 .masthead-title h1{
   font-size:clamp(1.7rem,5.5vw,4.9rem);
   line-height:1.04;
-  margin:14px 0 0;
+  margin:14px 0 17px;
   text-wrap:balance;
 }
 .title-hostess{
@@ -64,16 +64,25 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
 }
 .title-hostess-left{justify-self:end}
 .title-hostess-right{justify-self:start}
+.masthead-title .ribbon-title{max-width:100%;line-height:1.5;padding-inline:12px}
+.masthead-title .reminder-row{flex-wrap:wrap;justify-content:center}
 @media(max-width:720px){
+  .masthead{padding-inline:0}
   .masthead-frame{
     grid-template-columns:clamp(54px,19vw,122px) minmax(0,1fr) clamp(54px,19vw,122px);
-    gap:6px;margin-bottom:12px;
+    gap:6px;
   }
-  .masthead-title h1{font-size:clamp(1.5rem,5.7vw,2.9rem);margin-top:9px}
+  .masthead-title h1{font-size:clamp(1.5rem,5.7vw,2.9rem);margin:9px 0 12px}
   .masthead-title .eyebrow{font-size:clamp(.48rem,1.45vw,.66rem);letter-spacing:.11em;line-height:1.5}
   .masthead-title .ornament{display:none}
+  .masthead-title .intro{font-size:.77rem;line-height:1.5;margin:13px auto 8px}
+  .masthead-title .status{font-size:.71rem;padding:4px 2px}
+  .masthead-title .ribbon-title{font-size:.56rem;padding:7px 5px;letter-spacing:.06em}
+  .masthead-title .reminder-cta{margin-top:11px}
+  .masthead-title .reminder-row{gap:7px}
 }
 @media(max-width:380px){
   .masthead-frame{grid-template-columns:58px minmax(0,1fr) 58px;gap:4px}
   .masthead-title h1{font-size:clamp(1.2rem,6vw,1.5rem);letter-spacing:-.04em}
+  .masthead-title .reminder-label{white-space:normal;text-align:center}
 }

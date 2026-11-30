@@ -40,7 +40,7 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
    intro, reminders and Advent calendar remain below. */
 .masthead-frame{
   display:grid;
-  grid-template-columns:clamp(54px,15vw,160px) minmax(0,1fr) clamp(54px,15vw,160px);
+  grid-template-columns:clamp(60px,17vw,190px) minmax(0,1fr) clamp(60px,17vw,190px);
   align-items:center;
   gap:clamp(5px,1.3vw,16px);
   max-width:980px;
@@ -56,7 +56,7 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
 .title-hostess{
   display:block;
   width:100%;
-  max-width:160px;
+  max-width:190px;
   height:auto;
   object-fit:contain;
   pointer-events:none;
@@ -66,7 +66,7 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
 .title-hostess-right{justify-self:start}
 @media(max-width:720px){
   .masthead-frame{
-    grid-template-columns:clamp(48px,17vw,105px) minmax(0,1fr) clamp(48px,17vw,105px);
+    grid-template-columns:clamp(54px,19vw,122px) minmax(0,1fr) clamp(54px,19vw,122px);
     gap:6px;margin-bottom:12px;
   }
   .masthead-title h1{font-size:clamp(1.5rem,5.7vw,2.9rem);margin-top:9px}
@@ -74,6 +74,6 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
   .masthead-title .ornament{display:none}
 }
 @media(max-width:380px){
-  .masthead-frame{grid-template-columns:50px minmax(0,1fr) 50px;gap:4px}
-  .masthead-title h1{font-size:1.5rem;letter-spacing:-.04em}
+  .masthead-frame{grid-template-columns:58px minmax(0,1fr) 58px;gap:4px}
+  .masthead-title h1{font-size:clamp(1.2rem,6vw,1.5rem);letter-spacing:-.04em}
 }

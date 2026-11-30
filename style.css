@@ -35,3 +35,19 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
 .legal-wrap a{color:#eac18b;text-underline-offset:3px}.legal-wrap a:hover{color:#fff2cf}
 .legal-wrap .back-link{display:inline-block;margin-bottom:20px;font-size:.84rem}
 .legal-wrap .quiet{font-size:.8rem;color:#c8ad9e}
+
+/* Decorative Christmas hostesses. The original calendar keeps its width.
+   Background artwork is loaded only on wide screens; if the asset is not
+   present, the decoration stays invisible instead of showing a broken image. */
+.calendar-stage{position:relative;isolation:isolate}
+@media(min-width:1280px){
+  .calendar-stage::before,.calendar-stage::after{
+    content:"";position:absolute;top:42%;transform:translateY(-50%);
+    width:clamp(0px,calc((100vw - 1050px)/2 - 12px),245px);
+    aspect-ratio:2/3;background-repeat:no-repeat;background-size:contain;
+    background-position:center;pointer-events:none;z-index:-1;
+    filter:drop-shadow(0 5px 9px rgba(24,7,12,.25));
+  }
+  .calendar-stage::before{right:calc(100% + 9px);background-image:url("./images/hostess-left.webp")}
+  .calendar-stage::after{left:calc(100% + 9px);background-image:url("./images/hostess-right.webp")}
+}

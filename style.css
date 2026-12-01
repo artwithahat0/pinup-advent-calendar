@@ -86,3 +86,15 @@ footer .footer-separator{margin:0 10px;color:#cfa877}
   .masthead-title h1{font-size:clamp(1.2rem,6vw,1.5rem);letter-spacing:-.04em}
   .masthead-title .reminder-label{white-space:normal;text-align:center}
 }
+
+/* Small optional statistics control; never blocks the calendar. */
+.analytics-preferences{max-width:680px;margin:0 auto 15px;text-align:center;color:#cfb4a1;font-size:.73rem;line-height:1.55}
+.analytics-preferences[hidden],.analytics-preferences [hidden]{display:none!important}
+.analytics-preferences p{margin:0 0 8px}
+.analytics-preferences a{color:inherit;text-decoration:underline}
+.analytics-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.analytics-actions button{font:inherit;color:#efd7ad;background:transparent;border:1px solid #bd9566;border-radius:4px;padding:7px 12px;cursor:pointer;min-height:34px}
+.analytics-actions button:hover{background:#713c43}
+.analytics-actions button:focus-visible,.analytics-settings:focus-visible{outline:2px solid #ffe3b2;outline-offset:3px}
+.analytics-settings{font:inherit;color:#cfb4a1;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.analytics-message{display:block;font-size:.68rem}

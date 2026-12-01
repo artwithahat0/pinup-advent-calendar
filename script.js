@@ -32,6 +32,92 @@ const artwork = document.getElementById('artwork');
 const missing = document.getElementById('missing');
 const prev = document.getElementById('previous');
 const next = document.getElementById('next');
+// Optional GoatCounter audience measurement. Never load the service before
+// consent or on preview URLs. Events contain fixed names, not visitor IDs.
+const ANALYTICS_KEY='pinup-advent-statistics-choice';
+const ANALYTICS_ENDPOINT='https://artwithahat0.goatcounter.com/count';
+const ANALYTICS_MAX_AGE=180*24*60*60*1000;
+const analyticsPreview=previewParam!==null;
+let analyticsAllowed=false, analyticsReady=false, analyticsLoading=false, pageCounted=false;
+let pendingDoorViews=[];
+function readAnalyticsChoice(){
+  try{
+    const p=JSON.parse(localStorage.getItem(ANALYTICS_KEY)||'null');
+    if(p&&typeof p.allow==='boolean'&&Number.isFinite(p.at)&&Date.now()-p.at<ANALYTICS_MAX_AGE&&Date.now()>=p.at)return p.allow;
+  }catch(_){}
+  return null;
+}
+function saveAnalyticsChoice(allow){
+  try{localStorage.setItem(ANALYTICS_KEY,JSON.stringify({allow,at:Date.now()}));}catch(_){}
+}
+function analyticsReferrer(){
+  const source=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
+  if(['x','twitter','twitter.com','x.com'].includes(source))return 'https://x.com/';
+  try{const u=new URL(document.referrer);return ['http:','https:'].includes(u.protocol)?u.origin+'/':'';}catch(_){return '';}
+}
+function sendAnalytics(data){
+  if(!analyticsAllowed||analyticsPreview||!analyticsReady||typeof window.goatcounter?.count!=='function')return;
+  try{window.goatcounter.count(data);}catch(_){}
+}
+function flushAnalytics(){
+  if(!analyticsAllowed||analyticsPreview||!analyticsReady)return;
+  if(!pageCounted){
+    pageCounted=true;
+    sendAnalytics({path:'/pinup-advent-calendar/',title:'A Very Pin-Up Christmas',referrer:analyticsReferrer()});
+  }
+  const queued=pendingDoorViews;pendingDoorViews=[];
+  queued.forEach(sendAnalytics);
+}
+function startAnalytics(){
+  if(analyticsPreview||!analyticsAllowed)return;
+  if(analyticsReady){flushAnalytics();return;}
+  if(analyticsLoading)return;
+  analyticsLoading=true;
+  const s=document.createElement('script');
+  s.src='https://gc.zgo.at/count.js';
+  s.async=true;
+  s.setAttribute('data-goatcounter',ANALYTICS_ENDPOINT);
+  s.setAttribute('data-goatcounter-settings',JSON.stringify({no_onload:true,no_events:true}));
+  s.referrerPolicy='no-referrer';
+  s.onload=()=>{analyticsLoading=false;analyticsReady=typeof window.goatcounter?.count==='function';flushAnalytics();};
+  s.onerror=()=>{analyticsLoading=false;pendingDoorViews=[];s.remove();};
+  document.head.append(s);
+}
+function recordDoorView(day){
+  if(!analyticsAllowed||analyticsPreview)return;
+  const event={path:'door-'+String(day).padStart(2,'0'),title:'Door '+String(day).padStart(2,'0')+' — '+doors[day-1][0],event:true,no_session:true,referrer:''};
+  if(analyticsReady)sendAnalytics(event);
+  else if(pendingDoorViews.length<24){pendingDoorViews.push(event);startAnalytics();}
+}
+function initAnalytics(){
+  if(analyticsPreview)return;
+  const section=document.getElementById('analytics-preferences');
+  const choice=document.getElementById('analytics-choice');
+  const settings=document.getElementById('analytics-settings');
+  const message=document.getElementById('analytics-message');
+  if(!section||!choice||!settings||!message)return;
+  section.hidden=false;
+  const initial=readAnalyticsChoice();
+  analyticsAllowed=initial===true;
+  choice.hidden=initial!==null;
+  settings.hidden=initial===null;
+  function choose(allow){
+    analyticsAllowed=allow;
+    saveAnalyticsChoice(allow);
+    choice.hidden=true;
+    settings.hidden=false;
+    message.textContent=allow?'Statistics enabled.':'Statistics disabled.';
+    if(allow)startAnalytics();else pendingDoorViews=[];
+  }
+  document.getElementById('analytics-accept').addEventListener('click',()=>choose(true));
+  document.getElementById('analytics-decline').addEventListener('click',()=>choose(false));
+  const openChoices=()=>{choice.hidden=false;settings.hidden=true;message.textContent='';};
+  settings.addEventListener('click',openChoices);
+  if(location.hash==='#analytics-preferences')openChoices();
+  window.addEventListener('hashchange',()=>{if(location.hash==='#analytics-preferences')openChoices();});
+  if(analyticsAllowed)startAnalytics();
+}
+
 let selected = null;
 let opened;
 try { opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
@@ -87,7 +173,7 @@ function show(day){
   document.getElementById('reveal-credit').textContent='An original illustration paying tribute to '+doors[day-1][1];
   artwork.hidden=true;missing.hidden=true;artwork.removeAttribute('src');
   const imagePath='./images/day-'+String(day).padStart(2,'0')+'.'+EXTENSION;
-  artwork.onload=()=>{artwork.hidden=false;missing.hidden=true};
+  artwork.onload=()=>{artwork.hidden=false;missing.hidden=true;recordDoorView(day);};
   artwork.onerror=()=>{artwork.hidden=true;missing.hidden=false};
   artwork.alt=doors[day-1][0]+', a vintage Christmas pin-up tribute to '+doors[day-1][1];
   artwork.src=imagePath;
@@ -99,7 +185,7 @@ prev.addEventListener('click',()=>{if(selected>1)show(selected-1)});
 next.addEventListener('click',()=>{if(selected<availableThrough())show(selected+1)});
 document.getElementById('close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-setStatus();draw();
+setStatus();draw();initAnalytics();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setStatus();draw()}});
 
 // Calendar reminders: direct provider icons, with no intermediate chooser.
@@ -115,7 +201,7 @@ function googleReminderUrl(){
     action:'TEMPLATE',
     text:'Open your Christmas pin-up door',
     dates:toGoogleTimestamp(start)+'/'+toGoogleTimestamp(end),
-    details:'24 days of vintage Christmas pin-up surprises. Open today’s door: https://theguywithahat0.github.io/pinup-advent-calendar/',
+    details:'24 days of vintage Christmas pin-up surprises. Open today’s door: https://artwithahat0.github.io/pinup-advent-calendar/',
     recur:'RRULE:FREQ=DAILY;COUNT=24'
   });
   const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -126,7 +212,7 @@ googleCalendarLink.href=googleReminderUrl();
 // Outlook has no reliable public link that inserts the whole recurring series.
 // Copy the subscription URL, then open Outlook's Add Calendar page.
 outlookCalendarLink.addEventListener('click',()=>{
-  const feed='https://theguywithahat0.github.io/pinup-advent-calendar/pinup-reminders-2026.ics';
+  const feed='https://artwithahat0.github.io/pinup-advent-calendar/pinup-reminders-2026.ics';
   reminderFeedback.hidden=false;
   reminderFeedback.textContent='Outlook: choose Add calendar → Subscribe from web and paste the calendar URL.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
